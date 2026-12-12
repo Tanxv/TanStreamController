@@ -18,12 +18,12 @@ Official software is not available on Linux, and existing alternatives written i
 
 ## Planned Features
 
-- [ ] Low-level USB/HID device detection and initialization
-- [ ] Key press/release event handling
-- [ ] Per-key image/icon rendering (on-demand updates only)
-- [ ] Brightness control
-- [ ] Simple configuration file (TOML/JSON) for actions and profiles
-- [ ] `udev` rules for rootless execution
+- [x] Low-level USB/HID device detection and initialization
+- [x] Key press/release event handling
+- [x] Per-key image/icon rendering (on-demand updates only)
+- [x] Brightness control
+- [x] Simple configuration file (TOML/JSON) for actions and profiles
+- [x] `udev` rules for rootless execution
 
 ---
 
@@ -35,13 +35,59 @@ Official software is not available on Linux, and existing alternatives written i
 
 ## Building from Source
 
-*(Instructions will be added once the initial Cargo crate structure is pushed.)*
-
 ```bash
-git clone [https://github.com/Tanxv/TanStreamController.git](https://github.com/Tanxv/TanStreamController.git)
+git clone https://github.com/Tanxv/TanStreamController.git
 cd TanStreamController
 cargo build --release
 ```
+
+Grant your user access to the deck's `hidraw` node (once):
+
+```bash
+sudo install -m 644 packaging/60-tansc.rules /etc/udev/rules.d/
+sudo udevadm control --reload-rules
+sudo udevadm trigger
+```
+
+Unplug and reconnect the Stream Deck afterwards.
+
+## Usage
+
+```bash
+tansc daemon                 # foreground daemon (use systemd --user to keep it running)
+tansc status                 # device, firmware, brightness and active profile
+tansc brightness 70          # set and persist brightness
+tansc profile gaming         # switch and persist the active profile
+tansc profile list           # list profiles (* marks the active one; alias: profile ls)
+tansc reload                 # reload config.toml from disk
+```
+
+To keep it running, install the binary and the systemd user service:
+
+```bash
+cargo install --path crates/tansc
+mkdir -p ~/.config/systemd/user
+cp packaging/tansc.service ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable --now tansc
+```
+
+The daemon blocks on HID interrupts, so it idles with near-zero CPU. Configuration
+lives in `$XDG_CONFIG_HOME/tansc/config.toml` (usually `~/.config/tansc/config.toml`):
+
+```toml
+brightness = 70
+profile = "gaming"
+
+[profiles.gaming]
+keys = [
+  { index = 0, command = "playerctl play-pause", title = "Play", icon = "icons/play.png" },
+  { index = 1, command = "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle", title = "Mute" },
+]
+```
+
+`index` is zero-based (`1-1` is `0`). `icon` accepts PNG, JPEG or BMP and is resized
+to the key. `title` is reserved; text rendering is not implemented yet.
 
 ## Disclaimer & License
 

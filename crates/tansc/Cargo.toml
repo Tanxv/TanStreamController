@@ -1,0 +1,10 @@
+[package]
+name = "tansc"
+version.workspace = true
+edition.workspace = true
+description = "Lightweight event-driven Stream Deck daemon and CLI for Linux"
+publish = false
+
+[dependencies]
+clap.workspace = true
+tansc-core = { path = "../tansc-core" }

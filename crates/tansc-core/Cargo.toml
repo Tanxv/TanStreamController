@@ -1,0 +1,13 @@
+[package]
+name = "tansc-core"
+version.workspace = true
+edition.workspace = true
+description = "Shared Stream Deck HID, image and configuration logic for TanSC"
+publish = false
+
+[dependencies]
+hidapi.workspace = true
+image.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+toml.workspace = true

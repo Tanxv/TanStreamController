@@ -1,0 +1,15 @@
+[workspace]
+members = ["crates/tansc-core", "crates/tansc"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+
+[workspace.dependencies]
+clap = { version = "4", features = ["derive"] }
+hidapi = "2.6"
+image = { version = "0.25", default-features = false, features = ["bmp", "jpeg", "png"] }
+serde = { version = "1", features = ["derive"] }
+thiserror = "2"
+toml = "1"
